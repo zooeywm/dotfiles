@@ -331,9 +331,6 @@ vkmark                         = {}
 vulkan-headers                 = {}
 wakeonlan                      = {}
 wasm-pack                      = {}
-waydroid                       = {}
-waydroid-image                 = {}
-waydroid-script-git            = { aur = true }
 webp-pixbuf-loader             = {}
 wechat-universal-bwrap         = { aur = true }
 wemeet-bin                     = { aur = true }
