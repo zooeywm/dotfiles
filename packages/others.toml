@@ -142,6 +142,7 @@ inkscape                       = {}
 inotify-tools                  = {}
 iptables                       = {}
 jaq                            = {}
+jdk17-openjdk                  = {}
 jless                          = {}
 just                           = {}
 just-lsp                       = {}
