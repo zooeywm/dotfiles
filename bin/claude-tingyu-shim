@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Claude Desktop → tingyu 网关的本地转发。
+
+桌面端（app.asar）里写死了只接受 Claude 家族的模型名，黑名单包含
+deepseek|gemini|gpt|glm|kimi|doubao 等，`inferenceModels` 里非 Claude 名字会被
+直接剔除，behavesAs 也救不回来。
+
+所以这里做一层本地中继：
+  - GET  /v1/models      → 返回 Claude 名字（桌面端只认这些）
+  - POST /v1/messages    → 把 model 改写成本机 TARGET_MODEL，带上真 key 转发上游
+  - 其余路径按原样转发
+
+监听 127.0.0.1:8799，凭据从 ~/.dsh/.credentials.yaml 的 TINGYU_API_KEY 读。
+"""
+
+import json
+import os
+import re
+import sys
+import http.client
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+UPSTREAM_HOST = "tokens.tingyutech.cn"
+TARGET_MODEL = "deepseek-v4.1-flash"
+# 桌面端 picker 里显示的名字，必须像 Claude
+MODELS = [
+    {"id": "claude-sonnet-5", "display_name": "DeepSeek V4.1 Flash", "type": "model",
+     "anthropic_family_tier": "sonnet", "is_family_default": True, "supports_1m": True},
+    {"id": "claude-haiku-5-5", "display_name": "DeepSeek V4.1 Flash (快)", "type": "model",
+     "anthropic_family_tier": "haiku", "supports_1m": True},
+]
+CRED_FILE = os.path.expanduser("~/.dsh/.credentials.yaml")
+LISTEN = ("127.0.0.1", 8799)
+UPSTREAM_TIMEOUT = 900
+
+# 桌面端发来的这些头原样带到上游
+PASS_HEADERS = ("anthropic-version", "anthropic-beta", "content-type", "accept")
+
+
+def log(msg: str) -> None:
+    print(f"[shim] {msg}", file=sys.stderr, flush=True)
+
+
+def api_key() -> str:
+    try:
+        with open(CRED_FILE, "r", encoding="utf-8") as f:
+            m = re.search(r"TINGYU_API_KEY:\s*(\S+)", f.read())
+    except OSError as exc:
+        log(f"读凭据失败: {exc}")
+        return ""
+    return m.group(1) if m else ""
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):  # 覆盖默认的 stderr access log
+        log(f"{self.command} {self.path} {args[1] if len(args) > 1 else ''}")
+
+    # ---------- 路由 ----------
+    def do_GET(self):
+        if self.path.split("?")[0] in ("/v1/models", "/models"):
+            body = json.dumps({"data": MODELS, "has_more": False}).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path.split("?")[0] == "/healthz":
+            self._plain(200, b"ok\n")
+            return
+        self._proxy()
+
+    def do_POST(self):
+        self._proxy()
+
+    def do_HEAD(self):
+        self._plain(200, b"")
+
+    # ---------- 工具 ----------
+    def _plain(self, code: int, body: bytes):
+        self.send_response(code)
+        self.send_header("content-type", "text/plain; charset=utf-8")
+        self.send_header("content-length", str(len(body)))
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
+    def _chunk(self, data: bytes):
+        self.wfile.write(b"%x\r\n" % len(data) + data + b"\r\n")
+
+    # ---------- 转发 ----------
+    def _proxy(self):
+        key = api_key()
+        if not key:
+            self._plain(500, b"shim: missing TINGYU_API_KEY\n")
+            return
+
+        length = int(self.headers.get("content-length") or 0)
+        raw = self.rfile.read(length) if length else b""
+
+        # 改写 model 字段；非 JSON 就原样转发
+        if raw:
+            try:
+                payload = json.loads(raw)
+                if isinstance(payload, dict) and "model" in payload:
+                    log(f"model {payload['model']!r} -> {TARGET_MODEL!r}")
+                    payload["model"] = TARGET_MODEL
+                raw = json.dumps(payload).encode()
+            except (ValueError, TypeError):
+                pass
+
+        path = self.path  # 保留 query（桌面端会带 ?beta=true）
+        conn = http.client.HTTPSConnection(UPSTREAM_HOST, timeout=UPSTREAM_TIMEOUT)
+        try:
+            conn.putrequest(self.command, path, skip_accept_encoding=True)
+            for name in PASS_HEADERS:
+                value = self.headers.get(name)
+                if value:
+                    conn.putheader(name, value)
+            if not self.headers.get("content-type"):
+                conn.putheader("content-type", "application/json")
+            conn.putheader("authorization", f"Bearer {key}")
+            conn.putheader("content-length", str(len(raw)))
+            conn.endheaders()
+            if raw:
+                conn.send(raw)
+
+            resp = conn.getresponse()
+        except Exception as exc:  # noqa: BLE001
+            log(f"上游请求失败: {exc}")
+            self._plain(502, f"shim: upstream error: {exc}\n".encode())
+            conn.close()
+            return
+
+        # 状态码 + 必要响应头
+        self.send_response(resp.status)
+        ctype = resp.getheader("content-type") or "application/json"
+        self.send_header("content-type", ctype)
+        for name in ("cache-control", "request-id", "anthropic-ratelimit-requests-remaining"):
+            value = resp.getheader(name)
+            if value:
+                self.send_header(name, value)
+        self.send_header("transfer-encoding", "chunked")
+        self.end_headers()
+
+        # 流式透传（SSE 必须逐块刷出去，不能先缓冲整包）
+        try:
+            while True:
+                chunk = resp.read(8192)
+                if not chunk:
+                    break
+                self._chunk(chunk)
+                self.wfile.flush()
+        except Exception as exc:  # noqa: BLE001
+            log(f"透传中断: {exc}")
+        finally:
+            try:
+                self.wfile.write(b"0\r\n\r\n")
+                self.wfile.flush()
+            except Exception:  # noqa: BLE001
+                pass
+            conn.close()
+
+
+def main():
+    server = ThreadingHTTPServer(LISTEN, Handler)
+    server.daemon_threads = True
+    log(f"listening on http://{LISTEN[0]}:{LISTEN[1]} → {UPSTREAM_HOST} (model={TARGET_MODEL})")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

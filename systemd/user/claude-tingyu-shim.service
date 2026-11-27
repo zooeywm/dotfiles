@@ -1,0 +1,12 @@
+[Unit]
+Description=Claude Desktop → tingyu 网关本地转发（把 claude-* 请求改写成 deepseek-v4.1-flash）
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/claude-tingyu-shim
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
