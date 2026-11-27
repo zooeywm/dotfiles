@@ -22,7 +22,7 @@ paru -S --needed claude-code   # 官方自包含二进制，装到 /opt/claude-c
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4.1-flash",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4.1-flash",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4.1-flash",
-    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "131072",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "1000000",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
   }
 }
@@ -34,7 +34,7 @@ paru -S --needed claude-code   # 官方自包含二进制，装到 /opt/claude-c
 - tingyu 网关是 new-api，**原生支持 Anthropic Messages 协议**，不需要 claude-code-router / LiteLLM 之类的转换层；
 - 认证走 `Authorization: Bearer`，也接受 `x-api-key`，两种都实测 200；
 - 各档位（haiku/sonnet/opus/small-fast）都指向同一个 id，避免后台任务去请求不存在的 claude-* 模型；
-- `CLAUDE_CODE_MAX_CONTEXT_TOKENS` 是因为 Claude Code 不认识这个 id 时会默认按 1M 估算，设成真实窗口可避免自动压缩时机错位。**deepseek-v4.1-flash 的实际窗口待确认**，目前保守按 128k 设；确认后可改成实际值，或干脆去掉这一行让它按 1M 算。
+- `CLAUDE_CODE_MAX_CONTEXT_TOKENS` 显式写成 1M：Claude Code 不认识这个 id，不写就只会"假设"1M 并打印认不出模型的提示；写死之后按 1M 正常自动压缩，不用改口径。
 
 ## 换 key
 
