@@ -1,0 +1,23 @@
+{
+  "inferenceProvider": "gateway",
+  "inferenceGatewayBaseUrl": "http://127.0.0.1:8799",
+  "inferenceGatewayApiKey": "local-shim",
+  "inferenceGatewayAuthScheme": "bearer",
+  "modelPrefer1mContext": true,
+  "inferenceModels": [
+    {
+      "name": "claude-sonnet-5",
+      "labelOverride": "DeepSeek V4.1 Flash",
+      "supports1m": true,
+      "prefer1m": true,
+      "anthropicFamilyTier": "sonnet",
+      "isFamilyDefault": true
+    },
+    {
+      "name": "claude-haiku-5-5",
+      "labelOverride": "DeepSeek V4.1 Flash（快）",
+      "supports1m": true,
+      "anthropicFamilyTier": "haiku"
+    }
+  ]
+}
