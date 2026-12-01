@@ -41,6 +41,19 @@ uvx mcp-for-blender install-addon
 插件是 Blender 5.3 下的旧式 addon（`scripts/addons/`），不是 4.2+ 的扩展包格式；
 Blender 打开时插件会自动起 9876 的 socket 服务。
 
+## 插件内开关（Scene 级属性）
+
+`blendermcp_use_polyhaven` 这类开关存在 `.blend` 的场景里，不是全局偏好，
+所以新建文件会回到默认关闭。已用 `bpy.ops.wm.save_homefile()` 把 Poly Haven
+开关写进启动文件：
+
+```
+~/.config/blender/5.3/config/startup.blend   # flag = True
+```
+
+以后要改启动默认值，在目标场景里改完再调一次 `save_homefile()` 即可；
+想回退到 Blender 原生默认，删掉这个文件就行（之前本来没有）。
+
 ## 注意
 
 - 插件和 server 都必须连上才可用：Blender 没开时调用工具会报
