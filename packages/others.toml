@@ -5,6 +5,7 @@
 aarch64-linux-gnu-binutils = {}
 acpi                       = {}
 alacritty                  = {}
+# AUR 的 antigravity 更新滞后；装最新版请跑 pkgbuilds/antigravity/update.sh
 antigravity                = {}
 android-tools              = {}
 archlinuxcn-keyring        = {}
@@ -58,7 +59,6 @@ choose                     = {}
 google-chrome                  = {}
 clang                      = {}
 clash-verge-rev-bin        = { aur = true }
-claude-desktop             = { aur = true }
 clazy                      = {}
 cliphist                   = {}
 cmake-language-server      = {}
