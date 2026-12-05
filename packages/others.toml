@@ -4,6 +4,7 @@
 7zip                       = {}
 aarch64-linux-gnu-binutils = {}
 acpi                       = {}
+adw-gtk-theme              = {}
 alacritty                  = {}
 # AUR 的 antigravity 更新滞后；装最新版请跑 pkgbuilds/antigravity/update.sh
 antigravity                = {}
