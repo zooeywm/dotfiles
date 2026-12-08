@@ -1,13 +1,18 @@
 ---
 name: niri-computer-use
-description: Inspect or operate niri Wayland applications and games through MCP. Use the independent background desktop by default, or the user's foreground desktop when explicitly requested.
+description: Inspect or operate niri Wayland applications and games through MCP. Strictly forbidden unless the user explicitly says to use computer-use; prefer CLI commands whenever possible.
 ---
 
 # niri Computer Use
 
+## 使用前提（最高优先级）
+
+- **除非用户明确说了使用 `computer-use`（或 `niri-computer-use`），否则不允许使用**——无论是后台模式还是前台模式，都不得调用任何 `niri-computer-use` / `niri-backgroud` MCP 工具。
+- **能通过命令解决的都通过命令解决**：凡是能通过终端命令、CLI、API 或配置文件完成的操作，必须通过命令解决，禁止用 `computer-use` 模拟界面操作替代。
+
 ## 选择桌面
 
-- 默认使用后台模式。用户只说 Computer Use、测试应用或操作游戏时，目标是 `niri-backgroud`。
+- 仅当用户明确要求使用 `computer-use` 且无法通过命令解决时，才默认使用后台模式（`niri-backgroud`）。
 - 前台模式仅用于用户在当前任务中明确指定主 niri 桌面的操作。当前任务结束后恢复后台默认。安装本 Skill 本身不授权操作主桌面。
 - 每次开始前调用所选连接的 `status` 并确认目标。连接失败或返回的目标不符时停止操作，保持所选模式。
 
