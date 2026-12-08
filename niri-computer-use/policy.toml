@@ -1,0 +1,2 @@
+# 允许 niri-computer-use 通过标准 .desktop 条目启动已安装的桌面应用（不启用 unrestricted）。
+launch_desktop_entries = true

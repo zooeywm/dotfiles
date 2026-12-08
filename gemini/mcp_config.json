@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "niri-computer-use-foreground": {
+      "command": "/home/zooeywm/.cargo/bin/niri-computer-use",
+      "args": ["serve"]
+    }
+  }
+}

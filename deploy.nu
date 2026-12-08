@@ -32,11 +32,12 @@ def main [--dry-run (-n), --prune] {
         | target fcitx5/share ~/.local/share/fcitx5
         | target ssh ~/.ssh
         | target codex ~/.codex
+        | target gemini/mcp_config.json ~/.gemini/config/mcp_config.json
         # 微信 Linux 版跑在 bwrap 沙箱里：挂下载目录 + 沙箱内 XDG 配置
         | target wechat-universal/binds.list ~/.config/wechat-universal/binds.list
         # | target Templates -p ~
         | targets [
-            fish nushell dunst presenterm niri swaylock dms xdg-desktop-portal
+            fish nushell dunst presenterm niri niri-computer-use swaylock dms xdg-desktop-portal
             LazyVim neovide wezterm kitty alacritty zellij yazi git git-cliff
             gitui lazygit zathura mpv gdb pip.conf macchina paru
             mise atuin uv jj zed systemd

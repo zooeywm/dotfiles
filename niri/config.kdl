@@ -249,5 +249,8 @@ binds {
     // Ctrl+Alt+O：划词翻译（Google 翻译 / Chrome app）
     Ctrl+Alt+O repeat=false hotkey-overlay-title="Google 翻译" { spawn-sh "$HOME/.local/bin/google-translate-selection"; }
 
+    // Mod+Shift+Escape：紧急停止 niri-computer-use（释放桌面控制权）
+    Mod+Shift+Escape allow-inhibiting=false allow-when-locked=true hotkey-overlay-title="停止 AI 桌面控制 (niri-computer-use)" { spawn "/home/zooeywm/.cargo/bin/niri-computer-use" "stop"; }
+
 }
 
