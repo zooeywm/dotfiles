@@ -1,0 +1,29 @@
+pkgname=niri-desk-preview
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='DMA-BUF preview for a nested niri desk'
+arch=('x86_64')
+license=('MIT')
+options=('!debug')
+depends=('glibc' 'mesa' 'wayland')
+makedepends=('cargo' 'pkgconf')
+source=('Cargo.toml' 'Cargo.lock' 'main.rs' 'LICENSE')
+sha256sums=('0ad1931978b5e977860dcecca02f7e0b648d32c198771668d101d4d48c25e059'
+            '65ccbba9264dd70fc3a8ecaea07aec6748570b075d4838f4b7c996fb7321e5dc'
+            '23d1ff1313ed6b730ad20f90df9a39325455029e13c3228c68767de189dd6ca7'
+            'ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2')
+
+prepare() {
+    cd "$srcdir"
+    cargo fetch --locked
+}
+
+build() {
+    cd "$srcdir"
+    cargo build --frozen --release --target-dir "$srcdir/target"
+}
+
+package() {
+    install -Dm755 "$srcdir/target/release/niri-desk-preview" "$pkgdir/usr/bin/niri-desk-preview"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

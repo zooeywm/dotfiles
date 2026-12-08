@@ -52,6 +52,7 @@ def main [--dry-run (-n), --prune] {
         | target autostart ~/.config/autostart
         | each {|item| deploy-item $item --dry-run=$dry_run}
         | append (deploy-xresources --dry-run=$dry_run)
+        | append (deploy-skills --dry-run=$dry_run)
     )
 
     let prune_result = (if $prune {
@@ -515,6 +516,39 @@ def link [
             { linked: 0, failed: [$"($src) => ($dest): ($r.stderr | str trim | str substring 0..200)"] }
         }
     }
+}
+
+# Skill 源码统一放在 SKILLS/，各 agent 通过自己的发现目录读取同一份文件。
+def deploy-skills [--dry-run] {
+    let config = ($env.XDG_CONFIG_HOME? | default ($env.HOME | path join '.config'))
+    let dsh = ($env.DSH_HOME? | default ($env.HOME | path join '.dsh'))
+    let claude = ($env.CLAUDE_CONFIG_DIR? | default ($env.HOME | path join '.claude'))
+    let roots = [
+        ($env.HOME | path join '.agents/skills')
+        ($config | path join 'agents/skills')
+        ($claude | path join 'skills')
+        ($dsh | path join 'skills')
+        ($env.HOME | path join '.gemini/config/skills')
+    ] | uniq
+    let skills = (glob 'SKILLS/*/SKILL.md')
+    mut result = { linked: 0, failed: [] }
+    for manifest in $skills {
+        let source = ($manifest | path dirname)
+        let relative = ($source | path strip (pwd))
+        for root in $roots {
+            let destination = ($root | path join ($source | path basename))
+            if (dest-taken $destination) {
+                if (is-linked $source $destination) { continue }
+                $result.failed = ($result.failed | append $"($destination): skill destination already exists")
+                continue
+            }
+            if not $dry_run { mkdir $root }
+            let r = (link $relative $destination --dry-run=$dry_run)
+            $result.linked += $r.linked
+            $result.failed = ($result.failed | append $r.failed)
+        }
+    }
+    $result
 }
 
 # ~/.Xresources 由两方共同维护：仓库提供基础内容（Xft.* 等），DMS 按光标设置用

@@ -214,12 +214,23 @@ def run-live [label: string, ...cmd: string]: nothing -> bool {
 
 def install-pacman [names] {
     if ($names | is-empty) { return [] }
-    print $"(ansi green)安装 pacman: ($names | str join ' ')(ansi reset)"
-    if (run-live 'pacman' ...(['paru' '-S' '--needed' '--noconfirm'] ++ $names)) {
-        []
-    } else {
-        $names
+    let pkgbuilds = ((base-dir) | path join 'pkgbuilds')
+    let local = ($names | where {|name| ($pkgbuilds | path join $name 'PKGBUILD' | path exists) })
+    let remote = ($names | where {|name| not ($name in $local) })
+    mut failed = []
+    if not ($remote | is-empty) {
+        print $"(ansi green)安装 pacman: ($remote | str join ' ')(ansi reset)"
+        if not (run-live 'pacman' ...(['paru' '-S' '--needed' '--noconfirm'] ++ $remote)) {
+            $failed = $remote
+        }
     }
+    for name in $local {
+        let script = ($pkgbuilds | path join $name 'update.sh')
+        if not (run-live $"pkgbuild:($name)" $script) {
+            $failed = ($failed | append $name)
+        }
+    }
+    $failed
 }
 
 def install-cargo [manifest, names] {
@@ -547,30 +558,8 @@ def cargo-update-plan [manifest] {
 # ---------- 本地打包（pkgbuilds/） ----------
 # 约定：pkgbuilds/<包名>/update.sh，支持 `--check` 时输出上游最新版本号。
 
-def ver-parts [v: string] {
-    ($v
-    | str replace --regex '[-+].*$' ''
-    | split row '.'
-    | each {|p|
-        let d = ($p | str replace --regex '\D' '')
-        if ($d | is-empty) { 0 } else { $d | into int }
-    })
-}
-
 def ver-lt [a: string, b: string] {
-    let pa = (ver-parts $a)
-    let pb = (ver-parts $b)
-    let n = ([($pa | length) ($pb | length)] | math max)
-    mut i = 0
-    mut lt = false
-    while $i < $n {
-        let x = ($pa | get --optional $i | default 0)
-        let y = ($pb | get --optional $i | default 0)
-        if ($x < $y) { $lt = true; break }
-        if ($x > $y) { break }
-        $i = $i + 1
-    }
-    $lt
+    (^vercmp $a $b | str trim) == '-1'
 }
 
 def pkgbuild-plan [] {

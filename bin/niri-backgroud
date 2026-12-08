@@ -1,0 +1,67 @@
+#!/bin/sh
+set -eu
+
+desk=niri-backgroud
+preview_unit=niri-backgroud-preview.service
+computer_use="$HOME/.cargo/bin/niri-computer-use"
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}
+record="$XDG_RUNTIME_DIR/ncu-d/$desk/desk.json"
+
+host_env() {
+    systemctl --user show-environment | sed -n "s/^$1=//p"
+}
+
+case "${1:-}" in
+    start)
+        if jq -e '.phase == "ready"' "$record" >/dev/null 2>&1; then
+            printf '%s is ready.\n' "$desk"
+            exit 0
+        fi
+        # The exec environment may lack the host's lock-state and Wayland details.
+        export XDG_SESSION_ID=$(host_env XDG_SESSION_ID)
+        export NIRI_SOCKET=$(host_env NIRI_SOCKET)
+        export WAYLAND_DISPLAY=$(host_env WAYLAND_DISPLAY)
+        exec "$computer_use" desk start --size 1920x1080 "$desk"
+        ;;
+    status)
+        exec "$computer_use" status --desk "$desk"
+        ;;
+    preview)
+        if systemctl --user --quiet is-active "$preview_unit"; then
+            printf '%s preview is already open.\n' "$desk"
+            exit 0
+        fi
+        display=$(jq -er 'select(.phase == "ready").endpoints.wayland_display' "$record")
+        socket=$(jq -er '.endpoints.niri_socket' "$record")
+        pid=${socket%.sock}
+        pid=${pid##*.}
+        nodes=$(find "/proc/$pid/fd" -maxdepth 1 -lname '/dev/dri/renderD*' -printf '%l\n' | sort -u)
+        if [ "$(printf '%s\n' "$nodes" | grep -c '^/dev/dri/renderD[0-9][0-9]*$')" -ne 1 ]; then
+            printf '%s\n' 'Could not identify a single render node for the background niri.' >&2
+            exit 1
+        fi
+        exec systemd-run --user --collect --unit="$preview_unit" \
+            --description="$desk GPU live preview" /usr/bin/niri-desk-preview \
+            "$XDG_RUNTIME_DIR/ncu-d/$desk/$display" "$nodes" "$desk"
+        ;;
+    close-preview)
+        exec systemctl --user stop "$preview_unit"
+        ;;
+    stop)
+        if systemctl --user --quiet is-active "$preview_unit"; then
+            systemctl --user stop "$preview_unit"
+        fi
+        exec "$computer_use" desk stop "$desk"
+        ;;
+    serve)
+        exec "$computer_use" serve --desk "$desk"
+        ;;
+    register)
+        exec codex mcp add "$desk" -- "$HOME/.local/bin/niri-backgroud" serve
+        ;;
+    *)
+        printf '%s\n' 'Usage: niri-backgroud {start|status|preview|close-preview|stop|register}' >&2
+        exit 2
+        ;;
+esac

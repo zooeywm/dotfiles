@@ -30,6 +30,7 @@ biome                      = {}
 bottom                     = {}
 brightnessctl              = {}
 bun                        = {}
+cage                       = {}
 cargo-audit                = {}
 cargo-auditable            = {}
 cargo-binstall             = {}
@@ -196,6 +197,7 @@ neovim                         = {}
 networkmanager-l2tp            = {}
 ngrok                          = { aur = true }
 niri                           = {}
+niri-desk-preview              = {}
 nodejs                         = {}
 notcurses                      = {}
 noto-fonts-cjk                 = {}
