@@ -63,7 +63,7 @@ def main [--dry-run (-n), --prune] {
     })
 
     # 用户级 systemd 单元（文件由上面的部署链接到 ~/.config/systemd/user 后启用）
-    let user_units = ['ssh-agent.service' 'dms.service' 'clash-verge.service' 'dsh-web.service' 'dsh-tg-bot.service']
+    let user_units = ['ssh-agent.service' 'dms.service' 'clash-verge.service']
     for unit in $user_units {
         if $dry_run {
             log info $"[dry-run] user unit: enable ($unit)"
@@ -522,13 +522,11 @@ def link [
 # Skill 源码统一放在 SKILLS/，各 agent 通过自己的发现目录读取同一份文件。
 def deploy-skills [--dry-run] {
     let config = ($env.XDG_CONFIG_HOME? | default ($env.HOME | path join '.config'))
-    let dsh = ($env.DSH_HOME? | default ($env.HOME | path join '.dsh'))
     let claude = ($env.CLAUDE_CONFIG_DIR? | default ($env.HOME | path join '.claude'))
     let roots = [
         ($env.HOME | path join '.agents/skills')
         ($config | path join 'agents/skills')
         ($claude | path join 'skills')
-        ($dsh | path join 'skills')
         ($env.HOME | path join '.gemini/config/skills')
     ] | uniq
     let skills = (glob 'SKILLS/*/SKILL.md')
