@@ -404,6 +404,7 @@ ydotool                        = {}
 yt-dlp                         = {}
 zathura                        = {}
 zathura-pdf-mupdf              = {}
+zcode-bin                      = { aur = true }
 zed                            = {}
 zellij                         = {}
 zen-browser                    = {}
