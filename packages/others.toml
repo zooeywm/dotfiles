@@ -422,6 +422,7 @@ cargo-get                    = {}
 cargo-shear                  = { locked = true }
 cargo-workspace-unused-pub   = { git = "https://github.com/cpg314/cargo-workspace-unused-pub.git" }
 cargo-xwin                   = {}
+niri-computer-use            = {}
 nufmt                        = { git = "https://github.com/nushell/nufmt" }
 slint-viewer                 = {}
 xwin                         = {}
