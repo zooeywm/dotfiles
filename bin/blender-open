@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# 用 Blender 打开文件。
+#
+# Blender 的命令行参数只接受 .blend（"打开"）；.glb/.gltf 这类模型必须走
+# Import，直接 `blender foo.glb` 会弹 "该文件不是有效的 Blender 文件"。
+# 所以 .blend 原样传给 Blender，其它格式先清空默认场景再调用对应 importer。
+#
+# --window-geometry 固定初始窗口大小：Wayland 下 compositor 本可以忽略，
+# 但 Blender 会把它变成 min/max 尺寸提示，niri 实测会按 1180x760 打开
+# （不加时 Blender 会恢复上次的 maximized 状态，铺满整块屏）。
+set -euo pipefail
+
+GEOMETRY=(--window-geometry 0 0 1180 760)
+
+if [[ $# -eq 0 || -z "${1:-}" ]]; then
+  exec blender "${GEOMETRY[@]}"
+fi
+
+file="$1"
+ext="${file##*.}"
+ext="${ext,,}"
+
+case "$ext" in
+  blend)
+    exec blender "${GEOMETRY[@]}" "$file"
+    ;;
+  glb|gltf)
+    export OPEN_FILE="$file"
+    exec blender "${GEOMETRY[@]}" --python-expr 'import bpy, os; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False); bpy.ops.import_scene.gltf(filepath=os.environ["OPEN_FILE"])'
+    ;;
+  fbx)
+    export OPEN_FILE="$file"
+    exec blender "${GEOMETRY[@]}" --python-expr 'import bpy, os; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False); bpy.ops.import_scene.fbx(filepath=os.environ["OPEN_FILE"])'
+    ;;
+  obj)
+    export OPEN_FILE="$file"
+    exec blender "${GEOMETRY[@]}" --python-expr 'import bpy, os; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False); bpy.ops.wm.obj_import(filepath=os.environ["OPEN_FILE"])'
+    ;;
+  stl)
+    export OPEN_FILE="$file"
+    exec blender "${GEOMETRY[@]}" --python-expr 'import bpy, os; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False); bpy.ops.wm.stl_import(filepath=os.environ["OPEN_FILE"])'
+    ;;
+  *)
+    # 未知格式交给 Blender 自己判断（可能又会提示不是有效文件）
+    exec blender "${GEOMETRY[@]}" "$file"
+    ;;
+esac

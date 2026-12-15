@@ -8,6 +8,9 @@ After=graphical-session.target dms.service
 Type=exec
 ExitType=cgroup
 ExecStart=/usr/bin/clash-verge
+# 强制 GTK 走原生 Wayland，不让任何组件回退连接 XWayland
+Environment=GDK_BACKEND=wayland
+UnsetEnvironment=DISPLAY
 Restart=no
 Slice=app.slice
 # 退出时会卡在清理流程，systemd 默认等 5s 才 SIGKILL；关短超时加快关机

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# WebGPU 专用 Chrome。
+#
+# 为什么单独一个启动器：
+#   Linux 上 WebGPU 需要 --enable-features=Vulkan；
+#   但 Chrome 158 + Mesa 26.3(RADV) 开着 Vulkan 时，WebGL canvas 无法合成到屏幕
+#   （画布全黑，纯 WebGL2 三角形也一样）。日常浏览默认不开 Vulkan，见 chrome-flags.conf。
+#
+# 独立 user-data-dir 是为了在普通 Chrome 已运行时也能真正带上这些 flag
+# （同一 profile 再启动只会让已有进程新开标签，命令行参数会被忽略）。
+exec /opt/google/chrome/google-chrome \
+  --user-data-dir="$HOME/.config/chrome-webgpu" \
+  --ozone-platform=wayland \
+  --enable-features=Vulkan,VaapiVideoDecodeLinuxGL,VaapiVideoDecoder \
+  --enable-zero-copy \
+  --no-first-run \
+  "$@"

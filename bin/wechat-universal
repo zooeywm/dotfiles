@@ -1,3 +1,38 @@
 #!/bin/sh
-# 微信主窗口和内嵌网页统一使用 XWayland。
-exec env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb /usr/lib/wechat-universal/start.sh "$@"
+# 微信使用原生 Wayland；沙箱里挂入 AT-SPI 总线并打开 Qt 无障碍桥。
+set -e
+
+A11Y_ADDR=$(gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
+    --method org.a11y.Bus.GetAddress 2>/dev/null | sed "s/^('//;s/',)$//")
+A11Y_DIR="${A11Y_ADDR#unix:path=}"
+A11Y_DIR="${A11Y_DIR%/*}"
+SRC=/usr/lib/wechat-universal/common.sh
+
+# common.sh 只把 session bus 绑进沙箱，没绑 AT-SPI 总线，且不会强制开启 Qt 无障碍桥。
+# 在缓存目录生成一份注入了这两点的副本（basename 必须是 wechat-universal 以通过 applet 分发），
+# 不修改 /usr 下的包文件；common.sh 或总线目录变化时自动重建。
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/wechat-universal-a11y"
+PATCHED="$CACHE_DIR/wechat-universal"
+STAMP="$CACHE_DIR/.stamp"
+mkdir -p "$CACHE_DIR"
+SRC_SUM=$(sha256sum "$SRC" | cut -d' ' -f1)
+WANT="$SRC_SUM $A11Y_DIR"
+if [ ! -f "$PATCHED" ] || [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
+    python3 - "$A11Y_DIR" "$SRC" "$PATCHED" <<'PY'
+import sys
+a11y_dir, src, dst = sys.argv[1], sys.argv[2], sys.argv[3]
+text = open(src, encoding='utf-8').read()
+needle = 'exec bwrap "${BWRAP_ARGS[@]}" "${BWRAP_CUSTOM_BINDS[@]}" "${BWRAP_DEV_BINDS[@]}" /opt/wechat-universal/wechat "$@"'
+if needle not in text:
+    raise SystemExit('unexpected common.sh layout')
+inject = (
+    'export QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1\n'
+    f'[[ -d "{a11y_dir}" ]] && BWRAP_ARGS+=(--ro-bind-try "{a11y_dir}" "{a11y_dir}")\n'
+)
+open(dst, 'w', encoding='utf-8').write(text.replace(needle, inject + needle, 1))
+PY
+    chmod +x "$PATCHED"
+    printf '%s' "$WANT" > "$STAMP"
+fi
+
+exec env QT_QPA_PLATFORM=wayland "$PATCHED" "$@"

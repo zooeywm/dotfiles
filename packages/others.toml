@@ -5,7 +5,6 @@
 aarch64-linux-gnu-binutils = {}
 acpi                       = {}
 adw-gtk-theme              = {}
-alacritty                  = {}
 # AUR 的 antigravity 更新滞后；装最新版请跑 pkgbuilds/antigravity/update.sh
 antigravity                = {}
 android-tools              = {}
@@ -13,7 +12,6 @@ archlinuxcn-keyring        = {}
 asciinema                  = {}
 ast-grep                   = {}
 atuin                      = {}
-audacity                   = {}
 aurpublish                 = {}
 azure-cli                  = {}
 baidupcs-go                = {}
@@ -25,7 +23,6 @@ bat                        = {}
 bc                         = {}
 bear                       = {}
 bibata-cursor-theme        = { aur = true }
-binary                     = {}
 biome                      = {}
 bottom                     = {}
 brightnessctl              = {}
@@ -66,13 +63,11 @@ cliphist                   = {}
 cmake-language-server      = {}
 cmatrix                    = {}
 codespell                  = {}
-codex-desktop-git          = { aur = true }
+# AUR 的 codex-desktop-git 更新滞后；装最新版请跑 pkgbuilds/codex-desktop-git/update.sh
+codex-desktop-git          = {}
 coppwr-bin                 = { aur = true }
-copyq                      = {}
-corplink-bin               = { aur = true }
 cowsay                     = {}
 cpio                       = {}
-cppcheck                   = {}
 d2                         = {}
 dagtoc-bin                 = { aur = true }
 debtap                     = { aur = true }
@@ -80,7 +75,6 @@ difftastic                 = {}
 dmenu                      = {}
 dmidecode                  = {}
 dockerfile-language-server = {}
-dolphin-emu                = {}
 dos2unix                   = {}
 downgrade                  = {}
 doxx                       = {}
@@ -91,7 +85,6 @@ dux-gop                    = {}
 dux-greeter-bin            = { aur = true }
 dux-shell                  = {}
 dysk                       = {}
-easyeffects                = {}
 element-desktop            = {}
 enca                       = {}
 erdtree                    = {}
@@ -124,7 +117,6 @@ glmark2                        = {}
 glow                           = {}
 glsl-language-server           = {}
 gnome-keyring                  = {}
-gparted                        = {}
 gping                          = {}
 gputest                        = { aur = true }
 greetd                         = {}
@@ -135,7 +127,6 @@ gst-plugins-good               = {}
 gtkmm                          = { aur = true }
 guestfs-tools                  = {}
 halp                           = {}
-helix                          = {}
 hexyl                          = {}
 hyperfine                      = {}
 imagemagick                    = {}
@@ -144,7 +135,6 @@ inkscape                       = {}
 inotify-tools                  = {}
 iptables                       = {}
 jaq                            = {}
-jdk17-openjdk                  = {}
 jless                          = {}
 just                           = {}
 just-lsp                       = {}
@@ -168,7 +158,6 @@ linuxqq-wayland-fix-git        = { aur = true }
 lldb                           = {}
 llmfit                         = {}
 llvm                           = {}
-lshw                           = {}
 lua-language-server            = {}
 lzip                           = {}
 macchina                       = {}
@@ -205,7 +194,6 @@ noto-fonts-emoji               = {}
 nushell                        = {}
 nvrs-bin                       = { aur = true }
 nvtop                          = {}
-obs-studio                     = {}
 "openssl-1.1"                  = {}
 overskride                     = {}
 pacfiles                       = {}
@@ -217,7 +205,6 @@ pastel                         = {}
 patchelf                       = {}
 pavucontrol                    = {}
 perl-image-exiftool            = {}
-piliplus                       = {}
 pipewire-alsa                  = {}
 pipewire-jack                  = {}
 pipewire-pulse                 = {}
@@ -267,7 +254,6 @@ samba                          = {}
 satty                          = {}
 sccache                        = {}
 scrcpy                         = {}
-screenkey                      = {}
 sd                             = {}
 sdl2_ttf                       = {}
 sdl3_ttf-git                   = { aur = true }
@@ -275,13 +261,11 @@ sea-orm-cli                    = {}
 sentry-cli                     = {}
 serie                          = {}
 shfmt                          = {}
-showmethekey                   = {}
 skim                           = {}
 slint-lsp-bin                  = { aur = true }
 slurp                          = {}
 sniffnet                       = {}
 speech-dispatcher              = {}
-spotify-launcher               = {}
 sqlitebrowser                  = {}
 sshfs                          = {}
 sshs                           = {}
@@ -327,7 +311,6 @@ unzip                          = {}
 uv                             = {}
 uwsm                           = {}
 valgrind                       = {}
-ventoy-bin                     = { aur = true }
 virt-manager                   = {}
 virt-viewer                    = {}
 viu                            = {}
@@ -405,9 +388,7 @@ yt-dlp                         = {}
 zathura                        = {}
 zathura-pdf-mupdf              = {}
 zcode-bin                      = { aur = true }
-zed                            = {}
 zellij                         = {}
-zen-browser                    = {}
 zenity                         = {}
 zig                            = {}
 zip                            = {}

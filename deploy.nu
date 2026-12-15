@@ -38,9 +38,9 @@ def main [--dry-run (-n), --prune] {
         # | target Templates -p ~
         | targets [
             fish nushell dunst presenterm niri niri-computer-use swaylock dms xdg-desktop-portal
-            LazyVim neovide wezterm kitty alacritty zellij yazi git git-cliff
+            LazyVim neovide wezterm kitty zellij yazi git git-cliff
             gitui lazygit zathura mpv gdb pip.conf macchina paru
-            mise atuin uv jj zed systemd
+            mise atuin uv jj systemd
         ] ~/.config
         | targets [
             fontconfig mimeapps.list

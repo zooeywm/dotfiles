@@ -15,12 +15,6 @@ window-rule {
     default-window-height { fixed 800; }
 }
 
-// @id=wr_1774840848141857901 @name=alacritty
-window-rule {
-    match app-id="^Alacritty$"
-    opacity 0.85
-}
-
 // @id=dms_rule_42 @name=
 window-rule {
     match app-id="^kitty$"

@@ -5,7 +5,6 @@ return {
             events = { "BufNewFile", "BufReadPre", "BufWritePost", "BufReadPost", "InsertLeave" },
             linters_by_ft = {
                 cpp = { --[[ "clazy", ]]
-                    "cppcheck",
                     "clangtidy",
                 },
                 bash = "bash",
@@ -36,9 +35,6 @@ return {
                 clazy = {
                     { condition = function(d) return d.code == "range-loop-detach" end },
                     { condition = function(d) return d.code == "no-module-include" end },
-                },
-                cppcheck = {
-                    { condition = function(d) return d.code == "unknownMacro" end },
                 },
                 typos = {
                     spell_ignore,

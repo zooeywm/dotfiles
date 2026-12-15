@@ -198,7 +198,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^(kitty|Alacritty)$"#
+    match app-id=r#"^kitty$"#
     open-floating false
 }
 
@@ -223,6 +223,10 @@ window-rule {
     default-column-width { proportion 0.62; }
     default-window-height { proportion 0.82; }
 }
+
+// Blender 的窗口大小不在这里控制：niri 的 window-rule 尺寸对它会失效
+// （Blender 自己恢复上次窗口状态），改在 ~/.dotfiles/bin/blender-open 里
+// 用 --window-geometry 固定为 1180x760。
 
 
 // 自定义快捷键：放在 dms/*.kdl include 之后，覆盖 DMS 生成的同名绑定。
