@@ -1,0 +1,9 @@
+[Unit]
+Description=Mirror DMS fcitx5 theme SVG to PNG for WeChat's bundled Qt
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dms-fcitx5-png-sync
+
+[Install]
+WantedBy=default.target

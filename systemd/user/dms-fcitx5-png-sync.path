@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch DMS fcitx5 theme SVG changes (PNG sync)
+
+[Path]
+PathModified=%h/.local/share/fcitx5/themes/dms/panel.svg
+PathModified=%h/.local/share/fcitx5/themes/dms/highlight.svg
+Unit=dms-fcitx5-png-sync.service
+
+[Install]
+WantedBy=default.target

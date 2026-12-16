@@ -1,0 +1,50 @@
+#!/bin/sh
+# 把 DMS 动态生成的 SVG 版 fcitx5 主题（themes/dms）原地补成 PNG 可用：
+# - 生成 panel.png / highlight.png 及 @2x/@3x（PNG 是 QtGui 内置支持的格式）
+# - 把 theme.conf 里的 Image=*.svg 改成 *.png，并加 SupportedScale=3
+# 微信内置的静态 Qt 5.15 没有加载到 Qt SVG 图片插件，fcitx5-qt 用
+# QPixmap::load() 读 panel.svg / highlight.svg 失败后会退回白色背景，
+# 导致浅色候选字几乎不可见。DMS 每次重写 SVG 主题后由 systemd path 触发本脚本。
+set -eu
+
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+DIR="$DATA_HOME/fcitx5/themes/dms"
+
+[ -f "$DIR/theme.conf" ] || exit 0
+
+if command -v rsvg-convert >/dev/null 2>&1; then
+    RSVG=rsvg-convert
+elif [ -x /usr/sbin/rsvg-convert ]; then
+    RSVG=/usr/sbin/rsvg-convert
+else
+    echo "dms-fcitx5-png-sync: rsvg-convert not found" >&2
+    exit 1
+fi
+
+# 等 matugen 把同一轮的三个文件都写完，避免读到上一轮配色。
+sleep 0.3
+
+for name in panel highlight; do
+    [ -f "$DIR/$name.svg" ] || continue
+    "$RSVG" -f png -o "$DIR/.$name.png.tmp" "$DIR/$name.svg"
+    "$RSVG" -z 2 -f png -o "$DIR/.$name@2x.png.tmp" "$DIR/$name.svg"
+    "$RSVG" -z 3 -f png -o "$DIR/.$name@3x.png.tmp" "$DIR/$name.svg"
+    mv -f "$DIR/.$name.png.tmp" "$DIR/$name.png"
+    mv -f "$DIR/.$name@2x.png.tmp" "$DIR/$name@2x.png"
+    mv -f "$DIR/.$name@3x.png.tmp" "$DIR/$name@3x.png"
+done
+
+# SupportedScale 让 fcitx5 主进程（其它应用）按 DPI 选用 @2x/@3x；
+# fcitx5-qt 在微信进程内只读普通 PNG。用 cat 覆写保留 inode，inotify 才能继续工作。
+# awk 只在没有 SupportedScale 时才插入，脚本重入也不会重复添加。
+{
+    sed -e 's/panel\.svg/panel.png/g' -e 's/highlight\.svg/highlight.png/g' "$DIR/theme.conf" |
+        awk '
+            BEGIN { inserted = 0 }
+            /^SupportedScale=/ { seen = 1 }
+            /^\[/ && !inserted && !seen { print "SupportedScale=3"; inserted = 1 }
+            { print }
+        '
+} > "$DIR/.theme.conf.tmp"
+cat "$DIR/.theme.conf.tmp" > "$DIR/theme.conf"
+rm -f "$DIR/.theme.conf.tmp"
