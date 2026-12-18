@@ -9,6 +9,7 @@
 #
 # 管理器优先级：pacman（官方/archlinuxcn/AUR）> 其他。非 pacman 声明若在
 # pacman 侧存在会被 audit/sync 直接报错。
+# pkgbuilds/<包名>/update.sh 存在的包以本地打包为唯一来源，同名不再走 AUR。
 #
 # 用法：
 #   ./pacman.nu                 默认 sync：装缺失，逐项询问卸载未声明
@@ -27,6 +28,16 @@ const TABLE_MANAGERS = ['pacman' 'cargo' 'uv' 'bun']
 # ---------- 清单 ----------
 
 def base-dir [] { $env.FILE_PWD }
+
+# pkgbuilds/<包名>/update.sh 是这些包的唯一来源；同名时不再走 AUR。
+def pkgbuild-names [] {
+    let dir = ((base-dir) | path join 'pkgbuilds')
+    if not ($dir | path exists) { return [] }
+    glob ($dir | path join '*/update.sh')
+    | each {|s| (($s | path dirname) | path basename) }
+    | compact
+    | uniq
+}
 
 def manifest-files [] {
     let dir = ((base-dir) | path join 'packages')
@@ -63,6 +74,16 @@ def load-manifest [] {
         }
     }
     $out
+}
+
+# 期望状态 = packages/*.toml 的声明 + pkgbuilds/ 目录（本地打包是唯一来源）。
+def load-desired-manifest [] {
+    let m = (load-manifest)
+    mut pac = ($m.pacman)
+    for p in (pkgbuild-names) {
+        $pac = ($pac | insert $p {})
+    }
+    $m | upsert pacman $pac
 }
 
 # ---------- 系统状态 ----------
@@ -215,7 +236,8 @@ def run-live [label: string, ...cmd: string]: nothing -> bool {
 def install-pacman [names] {
     if ($names | is-empty) { return [] }
     let pkgbuilds = ((base-dir) | path join 'pkgbuilds')
-    let local = ($names | where {|name| ($pkgbuilds | path join $name 'PKGBUILD' | path exists) })
+    # 同名时本地 pkgbuild 优先：只要 pkgbuilds/<name>/update.sh 在，就不走 AUR。
+    let local = ($names | where {|name| ($pkgbuilds | path join $name 'update.sh' | path exists) })
     let remote = ($names | where {|name| not ($name in $local) })
     mut failed = []
     if not ($remote | is-empty) {
@@ -340,7 +362,7 @@ def require-tools [] {
 
 def sync [--dry-run, --yes, --no-prune] {
     require-tools
-    let manifest = (load-manifest)
+    let manifest = (load-desired-manifest)
     validate $manifest
     let p = (plan $manifest)
 
@@ -415,7 +437,7 @@ def sync [--dry-run, --yes, --no-prune] {
 }
 
 def audit [] {
-    let manifest = (load-manifest)
+    let manifest = (load-desired-manifest)
     validate $manifest
     let p = (plan $manifest)
 
@@ -439,8 +461,9 @@ def audit [] {
 
 def export-manifest [] {
     let q = {|n| if ($n =~ '^[A-Za-z0-9_-]+$') { $n } else { '"' + $n + '"' } }
+    let local_pkgs = (pkgbuild-names)
     mut out = ['# pacman.nu export — 当前系统状态（需人工按 system/drivers/others 分类）', '', '[pacman]']
-    for n in (installed-pacman | sort) { $out = ($out | append ((do $q $n) + ' = {}')) }
+    for n in (installed-pacman | where {|n| not ($n in $local_pkgs)} | sort) { $out = ($out | append ((do $q $n) + ' = {}')) }
     $out = ($out | append ['', '[cargo]'])
     for n in (installed-cargo | sort) { $out = ($out | append ((do $q $n) + ' = {}')) }
     $out = ($out | append ['', '[uv]'])
@@ -453,7 +476,7 @@ def export-manifest [] {
 }
 
 def list-manifest [] {
-    let m = (load-manifest)
+    let m = (load-desired-manifest)
     for mgr in $MANAGERS {
         print $"(ansi green_bold)[($mgr)](ansi reset)"
         if $mgr == 'rustup' {
@@ -579,9 +602,10 @@ def pkgbuild-plan [] {
 }
 
 def update [--dry-run] {
-    let manifest = (load-manifest)
+    let manifest = (load-desired-manifest)
 
     if $dry_run {
+        let local_pkgs = (pkgbuild-names)
         print $"(ansi green_bold)可升级的 pacman / AUR 包(ansi reset)"
         let repo = (^checkupdates | complete)
         if ($repo.stdout | str trim | is-empty) {
@@ -590,10 +614,14 @@ def update [--dry-run] {
             print $repo.stdout
         }
         let aur = (^paru -Qua | complete)
-        if ($aur.stdout | str trim | is-empty) {
+        let aur_lines = ($aur.stdout | lines | where {|l| not (($l | split row ' ' | first) in $local_pkgs) })
+        if ($aur_lines | is-empty) {
             print '  （AUR 无更新）'
         } else {
-            print $aur.stdout
+            print ($aur_lines | str join "\n")
+        }
+        if not ($local_pkgs | is-empty) {
+            print $"(ansi yellow)  （本地 pkgbuild 优先，以下包已从 AUR 升级中排除: ($local_pkgs | str join ' ')）(ansi reset)"
         }
         print $"(ansi green_bold)cargo(ansi reset)"
         let p = (cargo-update-plan $manifest)
@@ -637,8 +665,14 @@ def update [--dry-run] {
     }
 
     print $"(ansi green_bold)升级 pacman / AUR(ansi reset)"
+    let local_pkgs = (pkgbuild-names)
+    if not ($local_pkgs | is-empty) {
+        print $"(ansi yellow)  本地 pkgbuild 优先，从 paru 升级排除: ($local_pkgs | str join ' ')(ansi reset)"
+    }
+    let ignore_args = ($local_pkgs | each {|name| ['--ignore' $name] } | flatten)
+    let paru_args = (['-Syu' '--noconfirm'] ++ $ignore_args)
     try {
-        ^paru -Syu --noconfirm
+        run-external 'paru' ...$paru_args
     } catch {
         print $"(ansi red)pacman/paru 升级失败，已中止(ansi reset)"
         exit 1

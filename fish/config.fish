@@ -87,3 +87,7 @@ if status is-interactive
     # atuin init fish | source
     navi widget fish | source
 end
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/zooeywm/.local/bin" $PATH

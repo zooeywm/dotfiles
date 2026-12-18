@@ -41,8 +41,8 @@ Arch Linux 配置仓库。`~/.dotfiles` 是唯一事实来源：软件包、用�
 root 层：先 rsync `root/` 到 `/`，然后
 
 - 按当前根分区 UUID 生成 `/boot/loader/entries/arch.conf`（换机/换盘不用手改）
-- 补齐用户组：`wheel audio input kvm render video libvirt sambashare openrazer`
-- 开启服务与 timer：NetworkManager、iwd、sddm、chronyd、libvirtd、nftables、fstrim、paccache 等
+- 补齐用户组：`wheel audio input kvm render video sambashare openrazer`
+- 开启服务与 timer：NetworkManager、iwd、sddm、chronyd、nftables、fstrim、paccache 等
 - 重载 nftables/udev、设置 power profile、schedutil 与 zswap
 
 ## 关键文件

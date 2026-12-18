@@ -1,13 +1,11 @@
 # 该文件由 pacman.nu 生态使用：声明=期望状态，sync 会安装缺失、提示卸载未声明。
+# 注意：pkgbuilds/<包名>/update.sh 存在的包由本地打包唯一维护，不要在这里重复声明。
 
 [pacman]
 7zip                       = {}
 aarch64-linux-gnu-binutils = {}
 acpi                       = {}
 adw-gtk-theme              = {}
-# AUR 的 antigravity 更新滞后；装最新版请跑 pkgbuilds/antigravity/update.sh
-antigravity                = {}
-android-tools              = {}
 archlinuxcn-keyring        = {}
 asciinema                  = {}
 ast-grep                   = {}
@@ -63,9 +61,6 @@ cliphist                   = {}
 cmake-language-server      = {}
 cmatrix                    = {}
 codespell                  = {}
-# AUR 的 codex-desktop-git 更新滞后；装最新版请跑 pkgbuilds/codex-desktop-git/update.sh
-codex-desktop-git          = {}
-coppwr-bin                 = { aur = true }
 cowsay                     = {}
 cpio                       = {}
 d2                         = {}
@@ -83,9 +78,9 @@ dragon-drop                = { aur = true }
 dufs                       = {}
 dux-gop                    = {}
 dux-greeter-bin            = { aur = true }
+dux-qt-runtime-bin         = { aur = true }
 dux-shell                  = {}
 dysk                       = {}
-element-desktop            = {}
 enca                       = {}
 erdtree                    = {}
 espeak-ng                  = {}
@@ -99,7 +94,6 @@ fcitx5-material-color      = {}
 fcitx5-pinyin-moegirl      = {}
 fcitx5-pinyin-zhwiki       = {}
 fd                         = {}
-feishu-bin                 = { aur = true }
 ffmpegthumbnailer          = {}
 figlet                     = {}
 fish                       = {}
@@ -125,7 +119,6 @@ gst-libav                      = {}
 gst-plugins-bad                = {}
 gst-plugins-good               = {}
 gtkmm                          = { aur = true }
-guestfs-tools                  = {}
 halp                           = {}
 hexyl                          = {}
 hyperfine                      = {}
@@ -151,7 +144,6 @@ leveldb-cli                    = { aur = true }
 "libc++"                       = {}
 libreoffice-fresh-zh-cn        = {}
 libtree                        = {}
-libvirt                        = {}
 libx11                         = {}
 linuxqq-nt-bwrap               = { aur = true }
 linuxqq-wayland-fix-git        = { aur = true }
@@ -186,7 +178,6 @@ neovim                         = {}
 networkmanager-l2tp            = {}
 ngrok                          = { aur = true }
 niri                           = {}
-niri-desk-preview              = {}
 nodejs                         = {}
 notcurses                      = {}
 noto-fonts-cjk                 = {}
@@ -195,7 +186,6 @@ nushell                        = {}
 nvrs-bin                       = { aur = true }
 nvtop                          = {}
 "openssl-1.1"                  = {}
-overskride                     = {}
 pacfiles                       = {}
 pamixer                        = {}
 pandoc-bin                     = {}
@@ -274,7 +264,6 @@ steam                          = {}
 strongswan                     = {}
 stylua                         = {}
 sunshine                       = {}
-swtpm                          = {}
 tailscale                      = {}
 taplo-cli                      = {}
 telegram-desktop               = {}
@@ -311,8 +300,6 @@ unzip                          = {}
 uv                             = {}
 uwsm                           = {}
 valgrind                       = {}
-virt-manager                   = {}
-virt-viewer                    = {}
 viu                            = {}
 vkmark                         = {}
 vulkan-headers                 = {}
@@ -379,8 +366,6 @@ xorg-xwininfo                  = {}
 xorg-xwud                      = {}
 xwayland-satellite             = {}
 xwaylandvideobridge            = { aur = true }
-# AUR 的 yaqmc-bin 长期停在 0.1.1；装最新版请跑 pkgbuilds/yaqmc-bin/update.sh
-yaqmc-bin                  = { aur = true }
 yaml-language-server           = {}
 yazi-git                       = {}
 ydotool                        = {}

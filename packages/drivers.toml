@@ -17,7 +17,6 @@ evhz-git                     = {}
 evtest                       = {}
 gst-plugin-va                = {}
 joyutils                     = {}
-jstest-gtk-git               = { aur = true }
 lib32-vulkan-radeon          = {}
 libfido2                     = {}
 libva-utils                  = {}

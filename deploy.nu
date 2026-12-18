@@ -227,16 +227,12 @@ def apply-host-state [--dry-run] {
         { desc: "enable power-profiles-daemon", optional: false, run: { ^systemctl enable --now power-profiles-daemon.service } }
         { desc: "enable udisks2", optional: false, run: { ^systemctl enable --now udisks2.service } }
         { desc: "enable bluetooth", optional: true, run: { ^systemctl enable --now bluetooth.service } }
-        { desc: "enable libvirtd", optional: true, run: { ^systemctl enable --now libvirtd.service } }
-        { desc: "enable libvirt-guests", optional: true, run: { ^systemctl enable --now libvirt-guests.service } }
         { desc: "enable sshd", optional: true, run: { ^systemctl enable --now sshd.service } }
         { desc: "disable smb (共享按需启动)", optional: true, run: { ^systemctl disable --now smb.service } }
         { desc: "enable cups", optional: true, run: { ^systemctl enable --now cups.service } }
-        { desc: "enable dnsmasq (libvirt)", optional: true, run: { ^systemctl enable --now dnsmasq.service } }
         { desc: "enable tailscaled", optional: true, run: { ^systemctl enable --now tailscaled.service } }
         { desc: "enable clash-verge-service", optional: true, run: { ^systemctl enable --now clash-verge-service.service } }
         { desc: "enable man-db.timer", optional: true, run: { ^systemctl enable --now man-db.timer } }
-        { desc: "enable libvirt-win11-net-auto-switch.timer", optional: true, run: { ^systemctl enable --now libvirt-win11-net-auto-switch.timer } }
     ]
 
     let optional_runtime = ["scaling governor schedutil", "zswap max_pool_percent=35"]
@@ -257,7 +253,7 @@ def apply-host-state [--dry-run] {
     }
 
     # 用户组：由软件包（sysusers）创建，这里补齐成员关系。
-    let user_groups = ['wheel' 'audio' 'input' 'kvm' 'render' 'video' 'libvirt' 'sambashare']
+    let user_groups = ['wheel' 'audio' 'input' 'kvm' 'render' 'video' 'sambashare']
     # 目标用户：sudo 下取 SUDO_USER，直接以用户运行则取自己
     let user = (if (($env.SUDO_USER? | default '') | is-not-empty) { $env.SUDO_USER } else { ^id -un | str trim })
     for g in $user_groups {
